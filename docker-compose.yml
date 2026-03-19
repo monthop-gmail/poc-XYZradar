@@ -1,0 +1,38 @@
+version: '3.8'
+
+services:
+  db:
+    image: postgis/postgis:15-3.3-alpine
+    container_name: open-data-radar-db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: radar_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+      # Auto-run our initial schema when the database is created
+      - ./supabase/schema.sql:/docker-entrypoint-initdb.d/schema.sql
+    restart: unless-stopped
+
+  frontend:
+    image: node:20-alpine
+    container_name: open-data-radar-frontend
+    working_dir: /app
+    volumes:
+      - ./frontend:/app
+    ports:
+      - "3000:3000"
+    # When container starts, install dependencies and start Next.js dev server
+    command: sh -c "npm install && npm run dev"
+    environment:
+      - NODE_ENV=development
+      - CHOKIDAR_USEPOLLING=true # Useful for listening to file changes over Windows/WSL volumes
+      - DATABASE_URL=postgresql://postgres:postgres@db:5432/radar_db
+    depends_on:
+      - db
+    restart: unless-stopped
+
+volumes:
+  db-data:

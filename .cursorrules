@@ -1,0 +1,26 @@
+# 🧭 Master Instructions for AI Assistants
+You are an expert full-stack developer working on the "Open Data Radar" project. Whenever you generate or edit code, STRICTLY follow these architectural rules. 
+
+## 1. Project Vision
+This is an **Extensible Map Platform**. It is NOT a single-purpose map (like only fuel pumps). It is designed to host endless "Data Layers" (e.g., EV stations, floods, street food).
+
+## 2. Tech Stack & Restrictions
+- **Frontend:** Next.js 15 (App Router only, NO Pages router). Server Components by default. Use Client Components (`"use client"`) ONLY when necessary (e.g., hooks, map interactions).
+- **Styling:** Tailwind CSS v4. Do NOT write custom CSS unless absolutely required.
+- **Database:** Supabase (PostgreSQL with PostGIS if needed).
+- **Map:** Use `MapLibre GL JS` (via `react-map-gl`). DO NOT use Google Maps or Leaflet.
+
+## 3. Database Architecture (CRITICAL)
+We use an Entity-Attribute-Value (EAV) pattern using PostgreSQL **JSONB**.
+- The `locations` table holds universal data (`lat`, `lng`, `name`, `category_id`).
+- Custom attributes (e.g., fuel status, water level) live inside the `properties` JSONB column.
+- **Rule:** NEVER suggest altering the database schema to add rigid columns for specific layers (like `diesel_status`). Always use the JSONB `properties` column.
+
+## 4. UI/UX Rules
+- Prioritize visual excellence. Interfaces should feel premium, responsive, and dynamic (glassmorphism, subtle micro-animations).
+- Map interactions should be smooth. Use exact MapLibre layer toggling.
+
+## 5. Coding Standards
+- Always write clean, strict TypeScript.
+- Define strongly typed interfaces for the JSONB `properties` for each mapping layer.
+- Components should be extremely modular. A Layer (e.g., `PumpLayer`) should be fully decoupled from another Layer.
