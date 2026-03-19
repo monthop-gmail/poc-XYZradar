@@ -1,69 +1,170 @@
-# 🗺️ Open Data Radar (Extensible Map Platform)
+# Open Data Radar
 
-ยินดีต้อนรับทีม Developer สู่โปรเจกต์ **Open Data Radar** 🚀
-โปรเจกต์นี้ได้รับแรงบันดาลใจจาก *thaipumpradar* แต่เราออกแบบสถาปัตยกรรมมาเพื่อให้เป็น **"แผนที่สารพัดประโยชน์" (Extensible Map)** ที่รองรับการเพิ่มข้อมูล (Data Layer) ใหม่ๆ ได้ไม่สิ้นสุด ทั้งจุดน้ำท่วม, ตู้ชาร์จ EV, ปั๊มน้ำมัน, พิกัดร้าน street food ฯลฯ โดยไม่ต้องกลับไปรื้อ Database เขียนใหม่ทุกครั้ง
-
----
-
-## 🎯 วิสัยทัศน์ของโปรเจกต์ (Project Vision)
-ปัญหาของระบบแผนที่ทั่วไปคือ ถ้าระบบถูกออกแบบมาเพื่อ "ปั๊มน้ำมัน" พอเราอยากเพิ่ม "รายงานน้ำท่วม" เราต้องแก้ไขโครงสร้างตารางขนานใหญ่
-
-**ทางแก้ที่เราใช้:** โครงสร้างข้อมูลแบบ **EAV (Entity-Attribute-Value)**
-เราใช้ฟีเจอร์ `JSONB` ของ PostgreSQL เพื่อเก็บคุณสมบัติ (Properties) เฉพาะตัวของแต่ละ Layer แยกกันอย่างอิสระ ภายใต้ตารางแผนที่ (`locations`) ตารางเดียวกัน!
+แผนที่สารพัดประโยชน์ (Extensible Map Platform) — เพิ่ม Data Layer ใหม่ได้ไม่จำกัด โดยไม่ต้องแก้ Database
 
 ---
 
-## 🛠️ เทคโนโลยีที่ใช้ (Tech Stack Comparison)
+## เริ่มต้นใช้งาน
 
-โปรเจกต์เราได้นำ Stack ที่ทรงพลังเสถียรและพิสูจน์แล้วว่าใช้งานได้จริงของ **Thai Pump Radar** มาเป็นแกนหลัก แต่ปรับแต่ง Schema ให้เหมาะกับการสเกลแบบ **Extensible (รองรับข้อมูลไม่จำกัดประเภท)**:
+```bash
+git clone https://github.com/monthop-gmail/poc-XYZradar.git
+cd poc-XYZradar
+docker compose up -d
+```
 
-| Component | ⛽ Thai Pump Radar | 🌍 Our Open Data Radar | 💡 ทำไมเราถึงเลือกใช้แบบนี้? |
-| :--- | :--- | :--- | :--- |
-| **Frontend** | Next.js 15 (App Router) + React 19 | Next.js 15 (App Router) + React 19 | มาตรฐานใหม่ของ React โหลดเร็ว จัดการ SEO และ Server Components ได้ดี |
-| **Styling** | Tailwind CSS v4 | Tailwind CSS v4 | ทำงานเร็ว ยืดหยุ่น สร้าง UI ที่ดู Modern (Glassmorphism) ได้ง่าย |
-| **Database** | Supabase (PostgreSQL) | **PostgreSQL + PostGIS** (on Docker) | เราจำลองขึ้นด้วย Docker+PostGIS ให้นักพัฒนาทดสอบระบบการค้นหารัศมีพื้นที่ภูมิศาสตร์ (Spatial Query) ได้สดๆ ในเครื่องตัวเอง โดยมี Supabase เป็นเป้าหมายบน Production |
-| **Data Schema**| *คาดว่าเป็น Fixed Table* | **EAV Pattern (`JSONB`)** | **จุดพลิกโฉมโปรเจกต์!** เพื่อไม่ให้ระบบถูกผูกขาดแค่เรื่องเดียว เราจึงใช้ `JSONB` รับค่าตัวแปรได้ทุกมิติ ทำให้เพิ่มเลเยอร์ข้อมูลใหม่ได้ไม่สิ้นสุด |
-| **Map Renderer**| MapLibre GL JS | MapLibre GL JS | เรนเดอร์แผนที่แบบ Vector ไหลลื่น 60fps ฟรีโดยไม่ต้องผ่าน Google Maps |
-| **Map Tiles** | Vallaris Maps / OSM | Vallaris Maps / OSM | โครงสร้างข้อมูลภูมิศาสตร์ไทย แม่นยำและเป็นของชุมชน (Open Source) |
-| **Local Setup** | - | **Docker Compose** | เสียบปลั๊กรันได้เลยบน WSL โดยที่ Developer ไม่ต้องเปลืองแรงลง Node.js หรือ Config ฐานข้อมูลเอง |
+| Service      | URL                     |
+| ------------ | ----------------------- |
+| Frontend     | http://localhost:3000    |
+| PostgreSQL   | localhost:5432 (user/pass ดูใน [`docker-compose.yml`](docker-compose.yml)) |
 
----
-
-## 🐳 การ Setup เครื่องสำหรับ Developer (WSL / Docker)
-โปรเจกต์นี้รันผ่าน Docker Compose สมบูรณ์แบบ 100% ไม่ต้องลง Node.js หรือ PostgreSQL ในเครื่องคุณเลย (เหมาะกับ WSL บน Windows)
-
-**คำสั่งเริ่มทำงาน:**
-1. เปิด Terminal ใน Root ของโปรเจกต์
-2. สั่งรัน Environment ทั้งหมด:
-   ```bash
-   docker compose up -d
-   ```
-3. เมื่อรันสำเร็จ:
-   *   **Frontend Web:** ดูได้ที่ `http://localhost:3000`
-   *   **Database (Postgres):** เข้าถึงได้ที่ `localhost:5432` *(รหัสผ่านดูใน `docker-compose.yml`)*
-
-*หากหยุดทำงาน ให้ใช้คำสั่ง `docker compose down`*
+หยุด: `docker compose down`
 
 ---
 
-## 🧩 คู่มือการทำงานสำหรับทีมน้องๆ (Developer Guide)
+## โครงสร้างโปรเจกต์
 
-### 1. โครงสร้าง Database
-ศึกษาการออกแบบฐานข้อมูลเบื้องต้นได้ที่ไฟล์ `supabase/schema.sql`
-*   หัวใจสำคัญคือคอลัมน์ `properties` (JSONB) ในตาราง `locations`
-*   **ห้าม** ทำการ Alter Table เพื่อเพิ่มคอลัมน์เจาะจง เลเยอร์ เช่น `diesel_status` ให้นำไปเก็บในรูป JSON ใน `properties` แทน
-
-### 2. วิธีการเพิ่ม Data Layer ใหม่บนแผนที่
-เมื่อได้รับ Requirement ให้ทำ Layer แผนที่ชนิดใหม่ (เช่น "ตู้ชาร์จ EV") ให้ทำตามนี้:
-1. สร้างชนิดข้อมูล Interface ของ Layer นั้นๆ แยกต่างหากในโฟลเดอร์ `types/`
-2. สร้าง Component แผนที่ใหม่ในโฟลเดอร์ `components/layers/` (เช่น `EvLayer.tsx`) ควบคุมการ Render Marker บนแผนที่ `MapLibre`
-3. ในหน้า UI แผนที่หลัก ให้ดึง Component นี้ไปแสดง และทำปุ่ม Toggle สลับเปิด-ปิดเลเยอร์
-
-### 3. ประกาศิต AI Assistant (`.cursorrules`) 🤖
-โปรเจกต์นี้รองรับและ **ส่งเสริม** ให้ใช้ AI Tools (เช่น Cursor, Copilot) ในการเขียนโค้ด!
-แต่ก่อนจะให้ AI เจนโค้ด ขอความร่วมมือให้อ่านไฟล์ `.cursorrules` ซึ่งเป็นเหมือนกฏเหล็กที่คอยบอกตีกรอบให้ AI เดินถูกทิศทาง 
-
-ถ้า AI แนะนำให้แก้ไข Architecture ไปในทางที่ขัดแย้งกับ README และ `.cursorrules` นี้ **อย่าเพิ่งกด Accept ให้ตรวจสอบกับทีมก่อนทุกครั้ง**
+```
+poc-XYZradar/
+├── frontend/                      ← Next.js 15 + React 19 + Tailwind v4
+│   ├── src/app/                   ← App Router pages
+│   ├── src/components/            ← UI components
+│   └── package.json
+│
+├── packages/
+│   ├── form-engine/               ← Library: สร้างฟอร์มอัตโนมัติจาก JSON Schema
+│   └── workflow-engine/           ← Library: จัดการ business process flow
+│
+├── supabase/
+│   └── schema.sql                 ← Database schema (PostgreSQL + JSONB)
+│
+├── docker-compose.yml             ← รัน frontend + DB ด้วยคำสั่งเดียว
+├── .cursorrules                   ← กฎสำหรับ AI ห้ามฝ่าฝืน
+├── AI_PROMPT_COOKBOOK.md           ← สูตร Prompt สำเร็จรูปสำหรับใช้กับ AI
+└── AI_DEVELOPER_GUIDE.md          ← ข้อควรระวังเมื่อใช้ AI เขียนโค้ด
+```
 
 ---
-ขอให้สนุกกับการสร้าง Super Map สำหรับประชาชนครับ! 🌍🇹🇭
+
+## เอกสารสำคัญ — อ่านก่อนเริ่มทำงาน
+
+| ลำดับ | ไฟล์ | อ่านทำไม |
+| :---: | ---- | -------- |
+| 1 | [`.cursorrules`](.cursorrules) | **กฎเหล็ก** ที่ AI และ Developer ต้องทำตาม (Tech Stack, JSONB rules, ห้ามทำอะไร) |
+| 2 | [`AI_PROMPT_COOKBOOK.md`](AI_PROMPT_COOKBOOK.md) | **Prompt สำเร็จรูป** copy ไปใช้กับ Cursor/Claude ได้เลย ครอบคลุม 12 สถานการณ์ |
+| 3 | [`AI_DEVELOPER_GUIDE.md`](AI_DEVELOPER_GUIDE.md) | **5 ข้อควรระวัง** เมื่อใช้ AI เขียนโค้ดในโปรเจกต์นี้ |
+| 4 | [`TECH_SPEC.md`](TECH_SPEC.md) | Product Spec — User Roles, Features, API |
+| 5 | [`ROADMAP.md`](ROADMAP.md) | แผนงาน Phase 1-4 พร้อม checklist |
+| 6 | [`supabase/schema.sql`](supabase/schema.sql) | โครงสร้าง Database — ตาราง categories, locations, user_reports |
+
+---
+
+## Tech Stack
+
+| Layer | เทคโนโลยี |
+| ----- | --------- |
+| Frontend | Next.js 15 (App Router) + React 19 |
+| Styling | Tailwind CSS v4 |
+| Database | PostgreSQL + PostGIS (Docker) / Supabase (Production) |
+| Data Schema | **JSONB** — เก็บข้อมูลเฉพาะ Layer ใน `properties` column |
+| Map | MapLibre GL JS (Vector Tiles 60fps) |
+| Map Tiles | Vallaris Maps / OpenStreetMap |
+| Form Engine | [`@xyzradar/form-engine`](packages/form-engine/) — JSON Schema + RJSF + Zod |
+| Workflow Engine | [`@xyzradar/workflow-engine`](packages/workflow-engine/) — State Machine + Guards + Persistence |
+
+---
+
+## Internal Libraries
+
+โปรเจกต์มี library 2 ตัวที่สร้างไว้ให้ใช้ (**ห้ามสร้าง form หรือจัดการ status เองโดยไม่ผ่าน library**)
+
+### [`@xyzradar/form-engine`](packages/form-engine/)
+
+สร้างฟอร์มอัตโนมัติจาก schema — ไม่ต้องเขียน form component ใหม่ทุกครั้งที่เพิ่ม Layer
+
+```tsx
+import { FormEngine, buildSchema } from "@xyzradar/form-engine";
+
+const schema = buildSchema("floods")
+  .field("water_level_cm", { type: "number", label: "ระดับน้ำ (ซม.)", min: 0, max: 500 })
+  .field("is_passable", { type: "boolean", label: "รถผ่านได้?" })
+  .build();
+
+<FormEngine schema={schema.jsonSchema} onSubmit={(data) => save(data)} />
+```
+
+**อ่านต่อ:** [`packages/form-engine/README.md`](packages/form-engine/README.md)
+
+### [`@xyzradar/workflow-engine`](packages/workflow-engine/)
+
+จัดการ business process flow ด้วย state machine — ควบคุมว่าใครเปลี่ยนสถานะอะไรได้
+
+```tsx
+import { reportReviewMachine } from "@xyzradar/workflow-engine";
+import { useWorkflow } from "@xyzradar/workflow-engine/react";
+
+const { state, send, can } = useWorkflow(reportReviewMachine, {
+  context: { userId: "admin-1", userRole: "admin" },
+});
+
+{can("APPROVE") && <button onClick={() => send("APPROVE")}>อนุมัติ</button>}
+```
+
+**อ่านต่อ:** [`packages/workflow-engine/README.md`](packages/workflow-engine/README.md)
+
+---
+
+## กฎสำคัญ 3 ข้อ
+
+> **1. JSONB เท่านั้น** — ข้อมูลเฉพาะ Layer เก็บใน `properties` JSONB column ห้าม ALTER TABLE ([ดู schema](supabase/schema.sql))
+>
+> **2. ใช้ Form Engine** — ฟอร์มทุกอันต้องใช้ `<FormEngine />` ห้ามสร้าง HTML form เอง ([ดูวิธีใช้](packages/form-engine/README.md))
+>
+> **3. ใช้ Workflow Engine** — การเปลี่ยน status ต้องผ่าน state machine ห้ามใช้ if/else ([ดูวิธีใช้](packages/workflow-engine/README.md))
+
+---
+
+## วิธีเพิ่ม Data Layer ใหม่
+
+เมื่อได้ Requirement ให้เพิ่ม Layer ใหม่ (เช่น "ตู้ชาร์จ EV") ทำตาม 4 ขั้นตอนนี้:
+
+### ขั้นที่ 1: สร้าง Form Schema
+
+เพิ่ม schema ใน [`packages/form-engine/src/schema/presets.ts`](packages/form-engine/src/schema/presets.ts) — ดูตัวอย่างจาก `fuelPumpSchema` ในไฟล์เดียวกัน
+
+### ขั้นที่ 2: สร้าง TypeScript Interface
+
+สร้างไฟล์ใน `frontend/src/types/` เพื่อ type-safe กับ JSONB `properties`
+
+### ขั้นที่ 3: สร้าง Map Layer Component
+
+สร้าง component ใน `frontend/src/components/layers/` (เช่น `EvLayer.tsx`) — ดูตัวอย่างจาก Layer ที่มีอยู่
+
+### ขั้นที่ 4: สร้างฟอร์มรายงาน
+
+ใช้ `<FormEngine />` กับ schema จากขั้นที่ 1 — ดูตัวอย่างใน [`packages/form-engine/examples/`](packages/form-engine/examples/)
+
+> **ใช้ AI ช่วย?** Copy prompt จาก [`AI_PROMPT_COOKBOOK.md`](AI_PROMPT_COOKBOOK.md) หัวข้อ "สร้าง Data Layer ใหม่พร้อมฟอร์ม"
+
+---
+
+## แผนงาน (Roadmap)
+
+ดูรายละเอียดและ checklist ที่ [`ROADMAP.md`](ROADMAP.md)
+
+| Phase | เป้าหมาย | สถานะ |
+| :---: | -------- | :---: |
+| 1 | Core Foundation — แผนที่ + DB connection | To Do |
+| 2 | First Data Layer — ปั๊มน้ำมัน (Reference Implementation) | To Do |
+| 3 | User-Generated Content — ระบบรายงานโดยประชาชน | To Do |
+| 4 | Proving Extensibility — เพิ่ม Layer ที่ 2 + Admin Dashboard | To Do |
+
+---
+
+## สำหรับ AI Assistants
+
+ถ้าคุณเป็น AI (Cursor, Claude, Copilot) ที่กำลังทำงานในโปรเจกต์นี้:
+
+1. **อ่านก่อน:** [`.cursorrules`](.cursorrules) — กฎที่ห้ามฝ่าฝืน
+2. **ฟอร์ม:** ใช้ `@xyzradar/form-engine` เท่านั้น — [README](packages/form-engine/README.md) | [ตัวอย่าง](packages/form-engine/examples/) | [Presets](packages/form-engine/src/schema/presets.ts)
+3. **Workflow:** ใช้ `@xyzradar/workflow-engine` เท่านั้น — [README](packages/workflow-engine/README.md) | [ตัวอย่าง](packages/workflow-engine/examples/) | [Built-in Machines](packages/workflow-engine/src/machines/)
+4. **Database:** ห้าม ALTER TABLE / CREATE TABLE — ใช้ JSONB `properties` — [Schema](supabase/schema.sql)
