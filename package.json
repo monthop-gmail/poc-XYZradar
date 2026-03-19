@@ -1,0 +1,8 @@
+{
+  "name": "poc-xyzradar",
+  "private": true,
+  "workspaces": [
+    "frontend",
+    "packages/*"
+  ]
+}

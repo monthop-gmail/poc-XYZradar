@@ -6,6 +6,10 @@ CREATE TABLE categories (
   slug VARCHAR(50) UNIQUE NOT NULL, -- e.g., 'fuel_pumps', 'floods'
   name VARCHAR(100) NOT NULL,       -- e.g., 'สถานีบริการน้ำมัน', 'จุดน้ำท่วม'
   icon_url TEXT,                    -- URL to the map marker icon
+  -- 🧩 Form Engine: JSON Schema defining the report form for this layer
+  form_schema JSONB DEFAULT '{}'::jsonb,
+  -- 🔄 Workflow Engine: Default workflow config for this layer
+  workflow_config JSONB DEFAULT '{}'::jsonb,
   created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
 
@@ -42,6 +46,8 @@ CREATE TABLE user_reports (
   
   -- Admin status (pending, approved, rejected)
   status VARCHAR(20) DEFAULT 'pending',
+  -- 🔄 Workflow Engine: Serialized state machine snapshot (JSONB)
+  workflow_state JSONB DEFAULT NULL,
   created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
 
