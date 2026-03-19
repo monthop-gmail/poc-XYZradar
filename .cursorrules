@@ -20,7 +20,12 @@ We use an Entity-Attribute-Value (EAV) pattern using PostgreSQL **JSONB**.
 - Prioritize visual excellence. Interfaces should feel premium, responsive, and dynamic (glassmorphism, subtle micro-animations).
 - Map interactions should be smooth. Use exact MapLibre layer toggling.
 
-## 5. Coding Standards
+## 5. Internal Libraries (MUST USE)
+- **Form Engine:** Use `@xyzradar/form-engine` for ALL dynamic forms. Use `buildSchema()` to define schemas and `<FormEngine />` to render. NEVER create forms with raw HTML or other form libraries. See `packages/form-engine/README.md`.
+- **Workflow Engine:** Use `@xyzradar/workflow-engine` for ALL business process flows and status management. Use `defineMachine()` to define workflows and `useWorkflow()` hook in React. NEVER use if/else to manage status transitions. See `packages/workflow-engine/README.md`.
+- **Prompt Cookbook:** See `AI_PROMPT_COOKBOOK.md` for copy-paste prompts and anti-patterns.
+
+## 6. Coding Standards
 - Always write clean, strict TypeScript.
 - Define strongly typed interfaces for the JSONB `properties` for each mapping layer.
 - Components should be extremely modular. A Layer (e.g., `PumpLayer`) should be fully decoupled from another Layer.
